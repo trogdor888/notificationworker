@@ -76,6 +76,7 @@ export type {
   NotificationJob,
   NewCardAvailablePayload,
   GraphProjectionUpdatedPayload,
+  NewStarGeneratedPayload, // Added missing export
   SSEMessage,
   NotificationJobPayload
 } from './ai/job.types';
@@ -84,6 +85,7 @@ export type {
 export type {
   // User and context types
   TUser,
+  TUserPreferences, // Added missing export
   CoreIdentity,
   UserMemoryProfile,
   KnowledgeGraphSchema,
@@ -368,4 +370,4 @@ export class ToolExecutionError extends Error {
     super(message);
     this.name = 'ToolExecutionError';
   }
-} 
+}

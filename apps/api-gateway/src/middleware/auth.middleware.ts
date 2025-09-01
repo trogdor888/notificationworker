@@ -16,12 +16,26 @@ export const authMiddleware = (req: Request, res: Response, next: NextFunction) 
     const authHeader = req.headers.authorization;
     console.log('🔍 Auth Debug - Authorization header:', authHeader ? `"${authHeader.substring(0, 20)}..."` : 'MISSING');
     
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      console.log('❌ Auth Debug - No Bearer token found');
+    // Try header first
+    let token: string | null = null;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      token = authHeader.substring(7); // Remove 'Bearer ' prefix
+    }
+
+    // Fallback: accept token via query param (for SSE/EventSource or limited cases)
+    if (!token) {
+      const qToken = (req.query.token as string) || '';
+      if (qToken) {
+        console.log('🔍 Auth Debug - Using token from query parameter for request:', req.originalUrl);
+        token = qToken;
+      }
+    }
+
+    if (!token) {
+      console.log('❌ Auth Debug - No token found (neither header nor query param)');
       return res.status(401).json({ message: 'Authorization token required' });
     }
 
-    const token = authHeader.substring(7); // Remove 'Bearer ' prefix
     console.log('🔍 Auth Debug - Extracted token length:', token.length);
     
     // Development mode - allow special dev token
@@ -86,4 +100,4 @@ export const authMiddleware = (req: Request, res: Response, next: NextFunction) 
       error: 'Authentication error' 
     });
   }
-}; 
+};

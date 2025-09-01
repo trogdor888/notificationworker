@@ -282,11 +282,11 @@ class LLMChatToolImpl implements IExecutableTool<LLMChatInputPayload, LLMChatRes
       console.log('🔹'.repeat(80));
       
       // Log usage information if available
-      if (response.usageMetadata) {
+      if ((response as any).usageMetadata) {
         console.log('📊 LLMChatTool - Usage stats:', {
-          promptTokens: response.usageMetadata.promptTokenCount,
-          candidateTokens: response.usageMetadata.candidatesTokenCount,
-          totalTokens: response.usageMetadata.totalTokenCount
+          promptTokens: (response as any).usageMetadata?.promptTokenCount,
+          candidateTokens: (response as any).usageMetadata?.candidatesTokenCount,
+          totalTokens: (response as any).usageMetadata?.totalTokenCount
         });
       }
       console.log('');
@@ -308,12 +308,12 @@ class LLMChatToolImpl implements IExecutableTool<LLMChatInputPayload, LLMChatRes
         temperature: input.payload.temperature,
         maxTokens: input.payload.maxTokens,
         promptLength: currentMessage.length,
-        promptTokens: response.usageMetadata?.promptTokenCount,
+        promptTokens: (response as any).usageMetadata?.promptTokenCount,
         systemPrompt: input.payload.systemPrompt,
         userPrompt: input.payload.userMessage,
         fullPrompt: currentMessage,
         responseLength: text.length,
-        responseTokens: response.usageMetadata?.candidatesTokenCount,
+        responseTokens: (response as any).usageMetadata?.candidatesTokenCount,
         rawResponse: text,
         parsedResponse: null, // Will be set by calling tool if needed
         finishReason: response.candidates?.[0]?.finishReason,
@@ -332,9 +332,9 @@ class LLMChatToolImpl implements IExecutableTool<LLMChatInputPayload, LLMChatRes
         result: {
           text: text,
           usage: {
-            input_tokens: response.usageMetadata?.promptTokenCount || 0,
-            output_tokens: response.usageMetadata?.candidatesTokenCount || 0,
-            total_tokens: response.usageMetadata?.totalTokenCount || 0
+            input_tokens: (response as any).usageMetadata?.promptTokenCount || 0,
+            output_tokens: (response as any).usageMetadata?.candidatesTokenCount || 0,
+            total_tokens: (response as any).usageMetadata?.totalTokenCount || 0
           },
           model_used: this.currentModelName || 'unknown',
           finish_reason: response.candidates?.[0]?.finishReason || 'stop'
@@ -414,4 +414,4 @@ class LLMChatToolImpl implements IExecutableTool<LLMChatInputPayload, LLMChatRes
 }
 
 export const LLMChatTool = new LLMChatToolImpl();
-export default LLMChatTool; 
+export default LLMChatTool;

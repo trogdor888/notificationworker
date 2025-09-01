@@ -1,5 +1,9 @@
 import React from 'react';
 import './globals.css';
+// Add these imports
+import { NotificationContainer } from '../components/notifications';
+import { useNotificationConnection } from '../hooks/useNotificationConnection';
+import NotificationRoot from '../components/notifications/NotificationRoot';
 
 export const metadata = {
   title: '2dots1line V7',
@@ -13,7 +17,27 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Global client-side notification boundary */}
+        <NotificationRoot />
+      </body>
     </html>
   );
-} 
+}
+
+// Inside your layout component, add:
+function LayoutContent({ children }: { children: React.ReactNode }) {
+  // Initialize notification connection
+  useNotificationConnection();
+
+  return (
+    <>
+      {children}
+      {/* Add notification container */}
+      <NotificationContainer position="top-right" maxNotifications={5} />
+    </>
+  );
+}
+
+// Update your main layout to use LayoutContent

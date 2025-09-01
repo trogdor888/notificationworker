@@ -28,7 +28,8 @@
       "@2dots1line/canvas-core": ["packages/canvas-core/src"],
       "@2dots1line/orb-core": ["packages/orb-core/src"],
       "@2dots1line/shader-lib": ["packages/shader-lib/src"],
-      "@2dots1line/ui-components": ["packages/ui-components/src"]
+      "@2dots1line/ui-components": ["packages/ui-components/src"],
+      "@2dots1line/user-service": ["services/user-service/dist"]
     }
   },
   "exclude": [
@@ -49,4 +50,4 @@
     "**/*.js.map",
     "**/*.d.ts.map"
   ]
-} 
+}

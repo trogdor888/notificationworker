@@ -10,6 +10,7 @@ import { UserController } from '../../controllers/user.controller';
 import { GraphController } from '../../controllers/graph.controller';
 import { MediaController } from '../../controllers/media.controller';
 import { createAgentRoutes } from './agent.routes';
+import { NotificationController } from '../../controllers/notification.controller';
 
 export function createV1Routes(
   authController: AuthController,
@@ -17,7 +18,8 @@ export function createV1Routes(
   cardController: CardController,
   conversationController: ConversationController,
   graphController: GraphController,
-  mediaController: MediaController
+  mediaController: MediaController,
+  notificationController: NotificationController
 ): IRouter {
   const v1Router: IRouter = Router();
 
@@ -87,8 +89,11 @@ v1Router.get('/media/photos/:id', mediaController.getPhotoDetails.bind(mediaCont
 
 
 
+// --- Notifications (SSE) ---
+v1Router.get('/notifications/subscribe', authMiddleware, notificationController.subscribe);
+
 // Agent routes
 v1Router.use('/agent', createAgentRoutes(conversationController));
 
   return v1Router;
-} 
+}

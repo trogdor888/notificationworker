@@ -13,7 +13,7 @@
 import { ConfigService } from '@2dots1line/config-service';
 import { DatabaseService, CardRepository, MemoryRepository, ConceptRepository, DerivedArtifactRepository, ProactivePromptRepository } from '@2dots1line/database';
 import { environmentLoader } from '@2dots1line/core-utils/dist/environment/EnvironmentLoader';
-import { Worker, Job } from 'bullmq';
+import { Worker, Job, Queue } from 'bullmq';
 import { 
   TCard
 } from '@2dots1line/shared-types';
@@ -60,6 +60,9 @@ export class CardWorker {
   private derivedArtifactRepository: DerivedArtifactRepository;
   private proactivePromptRepository: ProactivePromptRepository;
 
+  // Notification queue publisher
+  private notificationQueue: Queue;
+
   constructor(
     private databaseService: DatabaseService,
     private configService: ConfigService,
@@ -102,6 +105,10 @@ export class CardWorker {
         concurrency: this.config.concurrency,
       }
     );
+
+    // Initialize notification queue
+    this.notificationQueue = new Queue('notification-queue', { connection: redisConnection });
+    console.log('[CardWorker] Notification queue initialized: notification-queue');
 
     this.setupEventHandlers();
   }
@@ -249,6 +256,38 @@ export class CardWorker {
       console.log(`[CardWorker] Creating card with data:`, cardData);
       const newCard = await this.cardRepository.create(cardData);
       console.log(`[CardWorker] Card created:`, newCard);
+
+      // Enqueue notification for new card
+      try {
+        // Safely derive title from display_data (stringified JSON) or entityData
+        let title: string = 'New Card';
+        try {
+          const parsedDisplayData =
+            typeof newCard?.display_data === 'string'
+              ? JSON.parse(newCard.display_data)
+              : newCard?.display_data;
+          title = parsedDisplayData?.title ?? entityData?.title ?? entityData?.name ?? 'New Card';
+        } catch {
+          title = entityData?.title ?? entityData?.name ?? 'New Card';
+        }
+
+        const notificationPayload = {
+          type: 'new_card_available',
+          userId,
+          card: {
+            card_id: newCard.card_id,
+            card_type: newCard.card_type,
+            display_data: {
+              title
+            }
+          }
+        } as const;
+        await this.notificationQueue.add('new_card_available', notificationPayload);
+        console.log('[CardWorker] 📣 Enqueued new_card_available notification for user', userId, 'card', newCard.card_id);
+      } catch (notifyErr) {
+        console.error('[CardWorker] Failed to enqueue new_card_available notification:', notifyErr);
+      }
+
       return { 
         created: true, 
         cardId: newCard.card_id 

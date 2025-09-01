@@ -66,12 +66,23 @@ export interface TUserPreferences {
   theme?: 'light' | 'dark' | 'system';
   /** Notification settings */
   notifications?: {
-    /** Whether proactive insights are enabled */
-    proactive_insights?: boolean;
+    /** Global notification toggle - if false, no notifications are sent */
+    enabled?: boolean;
     /** Whether email notifications are enabled */
     email?: boolean;
     /** Maximum number of notifications per day */
     max_per_day?: number;
+    /** Specific notification type preferences */
+    types?: {
+      /** Notifications when new cards are generated */
+      new_card_available?: boolean;
+      /** Notifications when graph projections are updated */
+      graph_projection_updated?: boolean;
+      /** Notifications when new stars are generated */
+      new_star_generated?: boolean;
+      /** Proactive insights and suggestions */
+      proactive_insights?: boolean;
+    };
   };
   /** Chat interface preferences */
   chat?: {
@@ -193,4 +204,4 @@ export interface AugmentedMemoryContext {
 export interface SummarizedConversation {
   conversation_summary: string;
   conversation_importance_score: number;
-} 
+}

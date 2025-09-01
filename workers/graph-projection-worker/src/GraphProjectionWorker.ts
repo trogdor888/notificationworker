@@ -13,7 +13,7 @@
 
 import { DatabaseService, GraphProjectionRepository, GraphProjectionData, Neo4jService } from '@2dots1line/database';
 import { environmentLoader } from '@2dots1line/core-utils/dist/environment/EnvironmentLoader';
-import { Worker, Job } from 'bullmq';
+import { Worker, Job, Queue } from 'bullmq';
 
 // Event types that trigger projection updates
 export interface GraphOntologyUpdatedEvent {
@@ -108,6 +108,9 @@ export class GraphProjectionWorker {
   private neo4jService: Neo4jService;
   private retryCounts: Map<string, number> = new Map(); // Track retry attempts per job
 
+  // Notification queue publisher
+  private notificationQueue: Queue;
+
   constructor(
     private databaseService: DatabaseService,
     config: GraphProjectionWorkerConfig = {}
@@ -151,6 +154,10 @@ export class GraphProjectionWorker {
         concurrency: this.config.concurrency,
       }
     );
+
+    // Initialize notification queue
+    this.notificationQueue = new Queue('notification-queue', { connection: redisConnection });
+    console.log('[GraphProjectionWorker] Notification queue initialized: notification-queue');
 
     this.setupEventHandlers();
   }
@@ -231,6 +238,22 @@ export class GraphProjectionWorker {
       console.log(`[GraphProjectionWorker] Successfully generated projection for user ${data.userId} in ${duration}ms`);
       console.log(`[GraphProjectionWorker] Projection contains ${projection.nodes.length} nodes`);
 
+      // Enqueue notification for graph update
+      try {
+        const notificationPayload = {
+          type: 'graph_projection_updated',
+          userId: data.userId,
+          projection: {
+            version: projection.version,
+            nodeCount: projection.nodes.length,
+            edgeCount: projection.edges.length
+          }
+        } as const;
+        await this.notificationQueue.add('graph_projection_updated', notificationPayload);
+        console.log('[GraphProjectionWorker] 📣 Enqueued graph_projection_updated notification for user', data.userId);
+      } catch (notifyErr) {
+        console.error('[GraphProjectionWorker] Failed to enqueue graph_projection_updated notification:', notifyErr);
+      }
     } catch (error) {
       const duration = Date.now() - startTime;
       console.error(`[GraphProjectionWorker] Failed to generate projection for user ${data.userId} after ${duration}ms:`, error);

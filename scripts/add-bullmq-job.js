@@ -4,6 +4,7 @@
 
 import { Queue } from 'bullmq';
 import dotenv from 'dotenv';
+import { readFileSync } from 'fs';
 
 // Load environment variables
 dotenv.config();
@@ -24,11 +25,20 @@ async function addJob() {
     // Accept job data from command line
     const jobDataArg = process.argv[2];
     if (!jobDataArg) {
-      throw new Error('No job data provided. Usage: node add-bullmq-job.js <jobDataJSON>');
+      throw new Error('No job data provided. Usage: node add-bullmq-job.js <jobDataJSON|filePath>');
     }
+    
     let jobData;
     try {
-      jobData = JSON.parse(jobDataArg);
+      // Check if it's a file path (ends with .json) or JSON string
+      if (jobDataArg.endsWith('.json')) {
+        console.log(`[AddJob] Reading job data from file: ${jobDataArg}`);
+        const fileContent = readFileSync(jobDataArg, 'utf8');
+        jobData = JSON.parse(fileContent);
+      } else {
+        // Parse as JSON string
+        jobData = JSON.parse(jobDataArg);
+      }
     } catch (e) {
       throw new Error('Invalid JSON for job data: ' + e.message);
     }
@@ -43,6 +53,8 @@ async function addJob() {
     });
     
     console.log(`[AddJob] ✅ Job added successfully with ID: ${job.id}`);
+    console.log(`[AddJob] Job type: ${jobData.type}`);
+    console.log(`[AddJob] Job data:`, JSON.stringify(jobData, null, 2));
     
     // Close the queue
     await queue.close();
@@ -54,4 +66,4 @@ async function addJob() {
 }
 
 // Run the script
-addJob().catch(console.error); 
+addJob().catch(console.error);

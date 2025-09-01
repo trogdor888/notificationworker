@@ -13,7 +13,7 @@
     "dev": "tsc -w -p tsconfig.build.json",
     "lint": "eslint src --ext .ts",
     "test": "jest -c jest.config.js --coverage",
-    "clean": "rm -rf dist node_modules"
+    "clean": "rimraf dist && rimraf node_modules"
   },
   "dependencies": {
     "@2dots1line/shared-types": "workspace:^0.1.0",

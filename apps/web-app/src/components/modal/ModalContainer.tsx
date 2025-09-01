@@ -15,6 +15,7 @@ import ChatModal from './ChatModal';
 import { CosmosModal } from './CosmosModal';
 import DashboardModal from './DashboardModal';
 import { ConversationHistoryModal } from './ConversationHistoryModal';
+import NotificationPreferences from '../settings/NotificationPreferences';
 
 interface ModalContainerProps {
   className?: string;
@@ -129,15 +130,12 @@ const SettingsModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
               );
             })}
           </div>
-          
-          <div className="mt-6">
-            <GlassButton
-              onClick={resetToDefaults}
-              className="px-4 py-2 text-sm hover:bg-white/20"
-            >
-              Reset to Defaults
-            </GlassButton>
-          </div>
+        </div>
+        
+        {/* Notification Preferences */}
+        <div className="mb-8">
+          <h3 className="text-xl font-semibold text-white mb-4">Notifications</h3>
+          <NotificationPreferences />
         </div>
         
         {/* Placeholder for other settings */}
@@ -212,4 +210,4 @@ export const ModalContainer: React.FC<ModalContainerProps> = ({
       />
     </div>
   );
-}; 
+};
